@@ -2,7 +2,7 @@
 
 
 def chunk_text(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) -> list[str]:
-    """Split text into overlapping character windows without dropping content.
+    """Split text into overlapping windows, omitting whitespace-only windows.
 
     Adjacent windows share ``chunk_overlap`` characters so information near a
     boundary remains available in both windows. Windows containing only
