@@ -28,6 +28,19 @@ class ChunkTextTests(unittest.TestCase):
         self.assertTrue(all(0 < len(chunk) <= 1000 for chunk in chunks))
         self.assertEqual(len(chunks), 3)
 
+    def test_skips_whitespace_only_windows(self):
+        text = "aaaa" + " " * 8 + "bbbb"
+        self.assertEqual(
+            chunk_text(text, chunk_size=4, chunk_overlap=0),
+            ["aaaa", "bbbb"],
+        )
+
+    def test_never_returns_whitespace_only_chunks(self):
+        text = "alpha" + " " * 15 + "omega"
+        chunks = chunk_text(text, chunk_size=5, chunk_overlap=0)
+        self.assertEqual(chunks, ["alpha", "omega"])
+        self.assertTrue(all(chunk.strip() for chunk in chunks))
+
     def test_invalid_configuration(self):
         for size, overlap in [(0, 0), (-1, 0), (5, -1), (5, 5), (5, 6)]:
             with self.subTest(size=size, overlap=overlap):
