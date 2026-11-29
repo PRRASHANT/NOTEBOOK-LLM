@@ -1,6 +1,7 @@
 """Generate document embeddings for semantic retrieval."""
 
 from collections.abc import Sequence
+from math import isfinite
 from typing import Protocol
 
 
@@ -12,7 +13,7 @@ class DocumentEmbedder(Protocol):
 
 
 def embed_chunks(chunks: Sequence[str], embedder: DocumentEmbedder) -> list[list[float]]:
-    """Convert nonempty text chunks to equally sized embedding vectors."""
+    """Convert nonempty text chunks to equally sized finite embedding vectors."""
     if not chunks:
         return []
     if any(not isinstance(chunk, str) or not chunk.strip() for chunk in chunks):
@@ -26,4 +27,10 @@ def embed_chunks(chunks: Sequence[str], embedder: DocumentEmbedder) -> list[list
     dimension = len(vectors[0])
     if any(len(vector) != dimension for vector in vectors):
         raise ValueError("Embedding vectors must all have the same dimension.")
+
+    try:
+        if any(not isfinite(value) for vector in vectors for value in vector):
+            raise ValueError("Embedding vectors must contain finite numeric values.")
+    except (TypeError, OverflowError) as exc:
+        raise ValueError("Embedding vectors must contain finite numeric values.") from exc
     return vectors

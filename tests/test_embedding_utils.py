@@ -47,6 +47,18 @@ class EmbedChunksTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "same dimension"):
             embed_chunks(["one", "two"], FakeEmbedder([[1.0, 2.0], [3.0]]))
 
+    def test_rejects_non_finite_embedding_values(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value):
+                model = FakeEmbedder([[value, 1.0]])
+                with self.assertRaisesRegex(ValueError, "finite numeric"):
+                    embed_chunks(["hello"], model)
+
+    def test_rejects_nonnumeric_embedding_values(self):
+        model = FakeEmbedder([["not-a-number", 1.0]])
+        with self.assertRaisesRegex(ValueError, "finite numeric"):
+            embed_chunks(["hello"], model)
+
 
 if __name__ == "__main__":
     unittest.main()
